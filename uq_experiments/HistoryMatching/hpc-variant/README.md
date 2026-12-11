@@ -14,7 +14,7 @@ so `@__DIR__` inside the invoked script still resolves to the method
 directory — it picks up the same `experiment_config.jl`, the same `common/`
 paths, and writes into the same `output/` tree as a local run. `--project=..`
 points at the method directory's `Project.toml`. (See the
-`slurm-pipeline-handler` skill — this mirrors `uq_experiments/GaussNewtonKalmanInversion/`.)
+`slurm-pipeline-handler` skill — this mirrors `uq_experiments/KalmanSampler/`.)
 
 There is no separate emulate_sample stage — the emulation (GP fit) happens
 inside every wave of `calibrate_<MODEL>.jl`, and the NROY draw at wave `k` is

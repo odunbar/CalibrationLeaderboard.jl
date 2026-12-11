@@ -30,7 +30,7 @@ Translated from
 port drops that framing entirely: each wave becomes a `k_iter` checkpoint on
 the **UQ leaderboard**, and the wave's NROY sample set is the "posterior"
 that gets pushed forward and scored on output-space coverage — the same
-convention used by `calibrate_emulate_sample` and `GaussNewtonKalmanInversion`.
+convention used by `calibrate_emulate_sample` and `KalmanSampler`.
 
 ## Algorithm summary
 
@@ -57,7 +57,7 @@ happens inside every wave of `calibrate_<MODEL>.jl`, not in a distinct step,
 and the "posterior at wave k" / "training ensemble for wave k+1" are the same
 NROY draw rather than two separate samples — so `calibrate_<MODEL>.jl` goes
 straight to `pushforward_from_posterior_<MODEL>.jl` (the same reasoning
-`GaussNewtonKalmanInversion` uses to justify merging its own stages).
+`KalmanSampler` uses to justify merging its own stages).
 
 ## History Matching is fundamentally curse-of-dimensionality-limited here
 
@@ -141,7 +141,7 @@ EXPERIMENT=l96_vec julia --project=. calibrate_l96.jl 5
 
 See `hpc-variant/README.md` for sbatch/submit scripts. Same 3-stage pipeline
 (preliminaries → calibrate → pushforward → leaderboard) as
-`uq_experiments/GaussNewtonKalmanInversion/hpc-variant/`, since History
+`uq_experiments/KalmanSampler/hpc-variant/`, since History
 Matching likewise has no separate emulate_sample stage.
 
 ```bash
@@ -160,7 +160,7 @@ math (`WhitenedPCABasis`/`whitened_pca_basis`/`whiten_vector`/
 `whiten_samples`), marginal coverage, and per-quantile budget-to-target —
 extracted here since `exp_to_leaderboard.jl`'s R-whitened PCA coverage
 computation was the third independent copy of the same computation (after
-`calibrate_emulate_sample` and `GaussNewtonKalmanInversion`, which still have
+`calibrate_emulate_sample` and `KalmanSampler`, which still have
 their own inline copies). Each method's netcdf schema stays local, since
 what "k_iter" means differs per method. `history_matching_core.jl` also
 reuses the same whitening functions for GP input/output preprocessing (see

@@ -10,7 +10,7 @@
 # pushforward cells have completed.
 #
 # Output-space coverage is R-whitened PCA coverage (same metric definition as
-# uq_experiments/GaussNewtonKalmanInversion/exp_to_leaderboard.jl and
+# uq_experiments/KalmanSampler/exp_to_leaderboard.jl and
 # uq_experiments/calibrate_emulate_sample/exp_to_leaderboard.jl): decorrelate
 # via R's eigenbasis, retain the top modes needed for `retain_var` of R's
 # variance, and compute marginal coverage of the whitened truth against

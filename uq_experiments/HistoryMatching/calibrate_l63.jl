@@ -18,7 +18,7 @@
 # posterior, and reuses its first N_ens columns as the next wave's training
 # ensemble, rather than sampling twice. Goes straight from here to
 # pushforward_from_posterior_l63.jl (see README.md; the same reasoning is why
-# uq_experiments/GaussNewtonKalmanInversion also merges stages).
+# uq_experiments/KalmanSampler also merges stages).
 #
 # Local (all cells):  julia --project=. calibrate_l63.jl
 # Local (one cell):   julia --project=. calibrate_l63.jl <task_index>
