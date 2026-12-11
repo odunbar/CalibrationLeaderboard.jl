@@ -16,7 +16,7 @@
 # variance, and compute coverage of the whitened truth ỹ = Vᵀy/√λ against the
 # whitened pushforward samples. Matches the metric in
 # calibrate_emulate_sample/hpc-variant/minimal_leaderboard_nc.jl and
-# uq_experiments/GaussNewtonKalmanInversion/exp_to_leaderboard.jl.
+# uq_experiments/KalmanSampler/exp_to_leaderboard.jl.
 #
 # Local: julia --project=. exp_to_leaderboard.jl
 # SLURM: invoked via exp_to_leaderboard.sbatch (single job)

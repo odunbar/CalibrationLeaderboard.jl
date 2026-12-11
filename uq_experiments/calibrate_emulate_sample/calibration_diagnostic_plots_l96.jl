@@ -364,4 +364,54 @@ for ((force_case, N_ens, rng_idx), calib_filename_suffix) in zip(valid_file_item
     savefig(fig_hov, joinpath(figure_save_directory, "hovmoller_$(calib_filename_suffix).png"))
     savefig(fig_hov, joinpath(figure_save_directory, "hovmoller_$(calib_filename_suffix).pdf"))
 
+    # --- Animated version of the Hovmöller figure: green ensemble advances over EKI
+    # iterations, grey prior (initial) ensemble always shown for reference ---
+    N_iter_hov = length(get_g(ekpobj))
+
+    anim_hov = @animate for k in 1:N_iter_hov
+        ens_k_params   = get_ϕ(prior, ekpobj, k)
+        ens_k_forcings = hcat([forcing(build_forcing(truth_params_obj, ens_k_params[:, j], structure, sample_range), x0) for j in axes(ens_k_params, 2)]...)
+        g_k        = get_g(ekpobj, k)
+        mean_k_ens = g_k[1:nx, :]
+        std_k_ens  = g_k[(nx + 1):(2 * nx), :]
+
+        forcing_panel_k = plot(
+            ens_init_forcings, 1:nx;
+            xlabel = "Forcing", ylabel = "State",
+            xticks = false, grid = false, linewidth = ensemble_line_width, color = init_color, linealpha = init_alpha,
+            ylims = (1, nx), label = "",
+            left_margin = 16mm, bottom_margin = 14mm,
+        )
+        plot!(forcing_panel_k, ens_k_forcings, 1:nx; color = final_color, linealpha = final_alpha, linewidth = ensemble_line_width, label = "")
+        plot!(forcing_panel_k, truth_forcing, 1:nx; color = :black, linewidth = line_width_hov, label = "truth")
+
+        mean_panel_k = plot(
+            mean_init_ens, 1:nx;
+            xlabel = "Observed mean", ylabel = "",
+            xticks = false, yticks = false, grid = false, linewidth = ensemble_line_width, color = init_color, linealpha = init_alpha,
+            ylims = (1, nx), legend = false,
+            bottom_margin = 14mm,
+        )
+        plot!(mean_panel_k, mean_k_ens, 1:nx; color = final_color, linealpha = final_alpha, linewidth = ensemble_line_width, label = "")
+        plot!(mean_panel_k, mean_truth, 1:nx; color = :black, linewidth = line_width_hov, label = "")
+
+        std_panel_k = plot(
+            std_init_ens, 1:nx;
+            xlabel = "Observed std.", ylabel = "",
+            xticks = false, yticks = false, grid = false, linewidth = ensemble_line_width, color = init_color, linealpha = init_alpha,
+            ylims = (1, nx), legend = false,
+            bottom_margin = 14mm,
+        )
+        plot!(std_panel_k, std_k_ens, 1:nx; color = final_color, linealpha = final_alpha, linewidth = ensemble_line_width, label = "")
+        plot!(std_panel_k, std_truth, 1:nx; color = :black, linewidth = line_width_hov, label = "")
+
+        plot(
+            forcing_panel_k, hovmoller, mean_panel_k, std_panel_k;
+            layout = l_hov, link = :y,
+            plot_title = "EKI iteration $(k) / $(N_iter_hov)",
+        )
+    end
+
+    gif(anim_hov, joinpath(figure_save_directory, "hovmoller_$(calib_filename_suffix).gif"), fps = 2)
+
 end

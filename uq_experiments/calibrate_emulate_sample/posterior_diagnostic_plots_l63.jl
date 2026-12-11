@@ -171,62 +171,6 @@ function ensemble_from_posterior_one(cfg, N_ens, rng_idx; method = method_cases[
         figure_fn = "pushforward_from_posterior_$(suffix)_k$(k)_full_ens.png"
         savefig(plt, joinpath(data_save_directory, figure_fn))
         savefig(plt, joinpath(data_save_directory, replace(figure_fn, ".png" => ".pdf")))
-
-        # --- posterior ribbons plot ---
-        post_param_quantiles  = reduce(hcat, [quantile(row, [0.05, 0.5, 0.95]) for row in eachrow(param_diffs)])'
-        post_G_quantiles      = reduce(hcat, [quantile(row, [0.05, 0.5, 0.95]) for row in eachrow(G_ens)])'
-        prior_param_quantiles = reduce(hcat, [quantile(row, [0.05, 0.5, 0.95]) for row in eachrow(prior_param_diffs)])'
-        prior_G_quantiles     = reduce(hcat, [quantile(row, [0.05, 0.5, 0.95]) for row in eachrow(G_prior)])'
-
-        gr(size = (2 * 1.6 * 600, 600), guidefontsize = 18, tickfontsize = 16, legendfontsize = 16)
-
-        # Panel (i): parameter ribbons
-        pa = plot(
-            collect(1:n_par),
-            zeros(n_par),
-            label = "solution",
-            color = :black,
-            linewidth = 4,
-            xlabel = "Parameter index",
-            ylabel = "parameters (input)",
-            left_margin = 15mm,
-            bottom_margin = 15mm,
-        )
-        plot!(pa, collect(1:n_par), prior_param_quantiles[:, 2],
-              color = :grey, label = "prior", linewidth = 4,
-              ribbon = [prior_param_quantiles[:, 2] - prior_param_quantiles[:, 1]  prior_param_quantiles[:, 3] - prior_param_quantiles[:, 2]],
-              fillalpha = 0.2)
-        plot!(pa, collect(1:n_par), post_param_quantiles[:, 2],
-              color = :blue, label = "posterior", linewidth = 4,
-              ribbon = [post_param_quantiles[:, 2] - post_param_quantiles[:, 1]  post_param_quantiles[:, 3] - post_param_quantiles[:, 2]],
-              fillalpha = 0.2)
-
-        # Panel (ii): output ribbons
-        pc = plot(
-            1:ny,
-            y,
-            ribbon = sqrt.(diag(R)),
-            label = "data",
-            color = :black,
-            linewidth = 4,
-            xlabel = "Output index",
-            ylabel = "State statistics (output)",
-            left_margin = 15mm,
-            bottom_margin = 15mm,
-        )
-        plot!(pc, 1:ny, prior_G_quantiles[:, 2],
-              color = :grey, label = "prior", linewidth = 4,
-              ribbon = [prior_G_quantiles[:, 2] - prior_G_quantiles[:, 1]  prior_G_quantiles[:, 3] - prior_G_quantiles[:, 2]],
-              fillalpha = 0.2)
-        plot!(pc, 1:ny, post_G_quantiles[:, 2],
-              color = :blue, label = "posterior", linewidth = 4,
-              ribbon = [post_G_quantiles[:, 2] - post_G_quantiles[:, 1]  post_G_quantiles[:, 3] - post_G_quantiles[:, 2]],
-              fillalpha = 0.2)
-
-        ribbons_plt = plot(pa, pc, layout = @layout [a b])
-        ribbons_fn  = "posterior_ribbons_$(suffix)_k$(k)"
-        savefig(ribbons_plt, joinpath(data_save_directory, ribbons_fn * ".png"))
-        savefig(ribbons_plt, joinpath(data_save_directory, ribbons_fn * ".pdf"))
     end
 end
 

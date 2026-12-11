@@ -32,7 +32,7 @@ alpha_reject = 0.05
 #    N_ens_sizes:  sweep of ABC batch sizes; the leaderboard's "ensemble size" axis.
 #    N_iter:       maximum number of ABC rounds allowed (hard cap).
 #    max_iter:     rounds (k = 1, ..., max_iter) whose accumulated pool is scored.
-# N_ens_sizes match GaussNewtonKalmanInversion's, for a comparable evaluation-
+# N_ens_sizes match KalmanSampler's, for a comparable evaluation-
 # budget axis (N_ens * k). max_iter = N_iter so every computed round is scored
 # (N_ens_max * N_iter ~ 10,000).
 function experiment_config(case::Symbol)

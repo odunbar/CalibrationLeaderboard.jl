@@ -47,7 +47,7 @@ function calibrate_one(cfg, rng_idx, output_dir)
     R                      = prelim.R
     ic_cov_sqrt            = prelim.ic_cov_sqrt
 
-    # ── Prior (shared with GaussNewtonKalmanInversion / calibrate_emulate_sample) ──
+    # ── Prior (shared with KalmanSampler / calibrate_emulate_sample) ──
     prior_r = constrained_gaussian("rho", exp(3.3), 4.153, 0, Inf)
     prior_b = constrained_gaussian("beta", exp(1.2), 2.016, 0, Inf)
     prior = combine_distributions([prior_r, prior_b])

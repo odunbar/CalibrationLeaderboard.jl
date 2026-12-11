@@ -6,7 +6,7 @@ candidate iff its implausibility against the target summary statistic falls
 below a Chi-squared threshold. Accepted candidates accumulate into a growing
 posterior sample pool.
 
-Like `uq_experiments/GaussNewtonKalmanInversion`, there is no emulate_sample
+Like `uq_experiments/KalmanSampler`, there is no emulate_sample
 stage — the accepted-sample pool at each round IS the posterior estimate. No
 surrogate/emulator is fit anywhere: every accept/reject decision and every
 pushforward sample is a direct Lorenz forward-model evaluation.
@@ -16,7 +16,7 @@ pushforward sample is a direct Lorenz forward-model evaluation.
 - **Rejection criterion**: accept `θ` iff `(G(θ) - y)ᵀ(2R)⁻¹(G(θ) - y) ≤
   χ²_{ny}(1 - α)`, with `α = alpha_reject = 0.05`. `y`/`R` come from
   `l63_preliminaries.jl` / `l96_preliminaries.jl`.
-- **Prior**: shared with `GaussNewtonKalmanInversion` / `calibrate_emulate_sample`
+- **Prior**: shared with `KalmanSampler` / `calibrate_emulate_sample`
   for a fair leaderboard comparison.
 - **Ensemble size ≡ batch size**: `N_ens` is the ABC batch size, reused as the
   leaderboard's `ensemble_size` axis so `N_ens · k_iter` (forward-model
