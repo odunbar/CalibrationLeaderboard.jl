@@ -116,7 +116,7 @@ function experiment_config(case::Symbol)
                   score_subsample = 20,   # DSM trains on every 20th window sample (see refresh_score!): the dt=0.01
                                           # samples are strongly autocorrelated, and the full window (with epochs_warm = 20)
                                           # made one run ~70 h of net training (steps ~ epochs * N_ens * 5000 / batch).
-                                          # stride 20 + epochs_warm 10 -> ~2.6 h/run at N_ens = 10 (4 threads), measured
+                                          # stride 20 + epochs_warm 10 -> ~2.6 h/run at N_ens = 10 (4 threads), extrapolated from a stride-10 profile
                   adam_alpha = 0.75,
                   common...)
     elseif case == :l96_flux
