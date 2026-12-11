@@ -11,6 +11,7 @@ using EnsembleKalmanProcesses.ParameterDistributions
 
 include(joinpath(@__DIR__, "..", "forward_maps", "Lorenz63.jl"))
 include(joinpath(@__DIR__, "viz_common.jl"))
+apply_viz_style!()  # global plot defaults for the plot_*.jl scripts
 
 function l63_setup()
     nx, ny = 3, 9

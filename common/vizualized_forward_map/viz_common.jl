@@ -40,7 +40,10 @@ lwidth(x) = LW_SCALE * x
 const SIZE_SCALE = 2  # figures are drawn on a canvas this much bigger so the large fonts still fit
 figsize(w, h) = (SIZE_SCALE * w, SIZE_SCALE * h)
 
-default(
+# The plot defaults of this style. `apply_viz_style!()` makes them global (the l*_problem.jl files do this, so
+# the plot_*.jl scripts keep their look); `Plots.with(; VIZ_DEFAULTS...) do ... end` applies them to one figure only
+# (used by viz_posterior.jl, which is included by scripts that have their own figures and must not change their defaults).
+const VIZ_DEFAULTS = (
     framestyle = :box,
     grid = false,
     linewidth = LW_SCALE,
@@ -57,6 +60,7 @@ default(
     top_margin = 10Plots.mm,
     dpi = 60,  # layout and font proportions are dpi-independent; lower dpi = fewer pixels = smaller PNGs
 )
+apply_viz_style!() = default(; VIZ_DEFAULTS...)
 
 function save_figure(p, name::AbstractString)
     mkpath(OUTPUT_DIR)

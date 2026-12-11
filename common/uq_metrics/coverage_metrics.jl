@@ -1,7 +1,7 @@
 # R-whitened PCA output-space coverage metric — shared math extracted from the
 # (until now, independently duplicated) exp_to_leaderboard.jl coverage
 # computation in uq_experiments/calibrate_emulate_sample/,
-# uq_experiments/GaussNewtonKalmanInversion/, and uq_experiments/HistoryMatching/.
+# uq_experiments/KalmanSampler/, and uq_experiments/HistoryMatching/.
 #
 # Treating each raw output dimension as an independent trial for marginal
 # coverage double-counts correlated components whenever the observation-noise
@@ -82,7 +82,7 @@ end
 # scaling c AND each quantile independently, returns the smallest N_ens*k / k
 # at which |coverage_k(q) - q| <= c*sqrt(q(1-q)/n_y), or NaN if never reached
 # — matching the per-quantile-independent semantics already established in
-# calibrate_emulate_sample's and GaussNewtonKalmanInversion's
+# calibrate_emulate_sample's and KalmanSampler's
 # exp_to_leaderboard.jl (each quantile gets its own budget/iters, not a single
 # "all quantiles pass at once" threshold). Returns (budget, iters) as
 # (n_scalings, n_quantiles) matrices.

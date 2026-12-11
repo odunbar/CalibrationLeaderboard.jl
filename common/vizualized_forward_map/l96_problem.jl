@@ -14,6 +14,7 @@ using EnsembleKalmanProcesses.ParameterDistributions
 
 include(joinpath(@__DIR__, "..", "forward_maps", "Lorenz96.jl"))
 include(joinpath(@__DIR__, "viz_common.jl"))
+apply_viz_style!()  # global plot defaults for the plot_*.jl scripts
 
 const L96_CASES = ["const-force", "vec-force", "flux-force"]
 
