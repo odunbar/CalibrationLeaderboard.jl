@@ -5,16 +5,16 @@
 # Environment: EXPERIMENT=l63|l96_const|l96_vec|l96_flux (default l63)
 #              CALIBRATE_DATE=<date> pin the combined files' date for every variant (default: the latest date found per variant)
 #              DIAG_DATES=tmcmc_eig=2026-10-16,tmcmc=2026-10-16,iekf_eig=2026-10-19,iekf=2026-10-19   pin the date PER variant (wins over CALIBRATE_DATE; variants not listed fall back to it)
-#              DIAG_N_ENS=<N_ens> choose the slot (default: the middle N_ens)    DIAG_VARIANTS=tmcmc_eig,iekf_eig,... (default all four)
+#              DIAG_N_ENS=<N_ens> choose the slot (default: the middle N_ens)    DIAG_VARIANTS=tmcmc_eig,iekf_eig,... (default the four tmcmc/iekf variants; add eks_eig,eks explicitly)
 
 using JLD2
 using Plots
 using Statistics
 
 const COMPARE_OUT = joinpath(@__DIR__, "output")
-const VARIANT_TAGS = Dict("tmcmc_eig" => "boed-tmcmc-eig", "tmcmc" => "boed-tmcmc", "iekf_eig" => "boed-iekf-eig", "iekf" => "boed-iekf")
-const VARIANT_COLORS = Dict("tmcmc_eig" => "#2a78d6", "tmcmc" => "#8ab6ee", "iekf_eig" => "#eb6834", "iekf" => "#f4b093")
-const VARIANT_STYLES = Dict("tmcmc_eig" => :solid, "tmcmc" => :dash, "iekf_eig" => :solid, "iekf" => :dash)
+const VARIANT_TAGS = Dict("tmcmc_eig" => "boed-tmcmc-eig", "tmcmc" => "boed-tmcmc", "iekf_eig" => "boed-iekf-eig", "iekf" => "boed-iekf", "eks_eig" => "boed-eks-eig", "eks" => "boed-eks")
+const VARIANT_COLORS = Dict("tmcmc_eig" => "#2a78d6", "tmcmc" => "#8ab6ee", "iekf_eig" => "#eb6834", "iekf" => "#f4b093", "eks_eig" => "#1baf7a", "eks" => "#8fd9bb")
+const VARIANT_STYLES = Dict("tmcmc_eig" => :solid, "tmcmc" => :dash, "iekf_eig" => :solid, "iekf" => :dash, "eks_eig" => :solid, "eks" => :dash)
 const CASE_STEMS = Dict("l63" => "l63", "l96_const" => "l96_const-force", "l96_vec" => "l96_vec-force", "l96_flux" => "l96_flux-force")
 
 compare_case() = get(ENV, "EXPERIMENT", "l63")

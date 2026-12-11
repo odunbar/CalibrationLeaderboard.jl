@@ -27,6 +27,7 @@ using .DiagFiles
 include(joinpath(BOED_DIR, "experiment_config.jl"))
 include(joinpath(BOED_DIR, "boed_core.jl"))
 include(joinpath(@__DIR__, "offline_tmcmc.jl"))   # threaded / lock-step batched ST-MCMC for test2 (DIAG_TMCMC)
+include(joinpath(@__DIR__, "offline_iekf.jl"))   # IEKF with the DataMisfitController timestepper for test2
 
 const OFFLINE_OUT = joinpath(@__DIR__, "output")
 mkpath(OFFLINE_OUT)
@@ -120,6 +121,19 @@ function true_forward_whitened(prob, cell, Zpts::AbstractMatrix; nrep::Int = 8, 
         TV[:, j] = vec(var(W; dims = 1))
     end
     return TM, TV
+end
+
+"""
+    forcing_curves(prob, cell, Zpts) -> nF x M matrix, or nothing for l63
+
+The FORCING each whitened-input point implies, so posteriors can be compared in forcing space rather than in the (whitened, or network-weight) parameter space:
+l96_const the constant F (repeated over the nx state variables), l96_vec the nx-vector of forcings, l96_flux the network evaluated on `sample_range`. l63 has no forcing (its parameters are rho, beta).
+"""
+function forcing_curves(prob, cell, Zpts::AbstractMatrix)
+    OFFLINE_CASE === :l63 && return nothing
+    theta = from_prior_whitened(prob, Zpts)
+    cols = [Float64.(forcing(build_forcing(cell["truth_phi"], theta[:, j], cell["phi_structure"], cell["sample_range"]), cell["x0"])) for j in 1:size(Zpts, 2)]
+    return reduce(hcat, cols)
 end
 
 # Surrogate log-likelihood of each column of Zpts under `gps` (the same form as boed_loglik).

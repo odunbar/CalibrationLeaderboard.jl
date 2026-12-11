@@ -1,4 +1,4 @@
-# boed_diagnostics.jl — per-iteration diagnostics for the GBOED family (:tmcmc_eig, :tmcmc, :iekf_eig, :iekf).
+# boed_diagnostics.jl — per-iteration diagnostics for the GBOED family (:tmcmc_eig, :tmcmc, :iekf_eig, :iekf, :eks_eig, :eks).
 #
 # Included by boed_core.jl (AFTER its `using` lines: it calls GaussianProcesses.predict_y and uses boed_loglik / eig_objective /
 # extract_hyperparams / ball_radius, which boed_core.jl defines). Adds no packages. Includes the shared recorder from common/.
@@ -48,7 +48,7 @@ function boed_new_recorder(cfg)
         "post_uniq_frac"     => "fraction of distinct posterior particles (sampler degeneracy: resampling collapse)",
         "truth_dist_over_spread" => "‖z* - mean‖ / (sqrt(k) * post_spread_w): ≫ 1 means the truth sits outside the posterior; NaN for flux",
         # --- sampler ---
-        "tmcmc_log_ev"       => "TransitionalMCMC log-evidence (NaN for IEKF variants); jumps between iterations flag an unstable sampler",
+        "tmcmc_log_ev"       => "TransitionalMCMC log-evidence (NaN for the IEKF / EKS variants); jumps between iterations flag an unstable sampler",
         "tmcmc_loglik_calls" => "number of log-likelihood evaluations ST-MCMC used (≈ stages × particles × (burn-in + 1)); proxy for the number of tempering stages",
         "tmcmc_secs"         => "wall seconds in run_tmcmc",
         "iekf_misfit_first"  => "IEKF: mean over members of 0.5‖y - G(u)‖^2 on the GP mean, first step (NaN for TMCMC variants)",
@@ -56,6 +56,9 @@ function boed_new_recorder(cfg)
         "iekf_misfit_flat"   => "IEKF: |m_last - m_prev| / m_prev over the last step; ≈ 0 = misfit has plateaued",
         "iekf_spread_ratio"  => "IEKF: ensemble spread at the last step / at the first step (prior-whitened)",
         "iekf_secs"          => "wall seconds in run_iekf",
+        "eks_steps"          => "EKS: number of ensemble Kalman sampler steps taken (NaN for the other samplers)",
+        "eks_T_reached"      => "EKS: algorithm time reached; < cfg.eks_T means the step cap (cfg.eks_max_iters) was hit before the target time",
+        "eks_secs"           => "wall seconds in run_eks",
         # --- acquisition (batch added at iteration k, judged against the k-1 posterior) ---
         "eig_batch"          => "EIG of the acquired batch against a FIXED 50-point subsample of the k-1 posterior (same hyperparameters as the optimiser)",
         "eig_init"           => "EIG of the batch the optimiser started from (= eig_batch for non-EIG variants)",
@@ -198,13 +201,14 @@ end
 ########################################################################
 ###############  sampler diagnostics  ##################################
 ########################################################################
-# `sdiag`: the Dict filled by run_tmcmc / run_iekf through their `diag` keyword (empty for the other sampler).
+# `sdiag`: the Dict filled by run_tmcmc / run_iekf / run_eks through their `diag` keyword (empty for the other samplers).
 function boed_sampler_diag(sdiag::AbstractDict)
     g(k) = Float64(get(sdiag, k, NaN))
     return (;
         tmcmc_log_ev = g("tmcmc_log_ev"), tmcmc_loglik_calls = g("tmcmc_loglik_calls"), tmcmc_secs = g("tmcmc_secs"),
         iekf_misfit_first = g("iekf_misfit_first"), iekf_misfit_last = g("iekf_misfit_last"), iekf_misfit_flat = g("iekf_misfit_flat"),
         iekf_spread_ratio = g("iekf_spread_ratio"), iekf_secs = g("iekf_secs"),
+        eks_steps = g("eks_steps"), eks_T_reached = g("eks_T_reached"), eks_secs = g("eks_secs"),
     )
 end
 

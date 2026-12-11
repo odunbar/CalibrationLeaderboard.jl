@@ -5,7 +5,7 @@
 #
 # No GP is refit and no forward model is run. For stage k (k ≥ 2) the saved cell gives everything the optimiser used:
 #   hyperparameters of GP_{k-1}       D["gp_hyper_by_k"][k-1]                 (eig_objective only needs [iℓ2…, σ2] per output mode)
-#   the k-1 posterior                 cell["posteriors_by_k"][k-1] (raw θ, 1000 draws) → whitened with the saved prior basis; checked against the run's own
+#   the k-1 posterior                 cell["posteriors_by_k"][k-1] (raw θ: 1000 draws; 200 for eks_eig) → whitened with the saved prior basis; checked against the run's own
 #                                     100 saved draws D["X_post_sub_by_k"][k-1]; if that check fails the 100 saved draws are the pool instead
 #   the optimiser's starting batch    D["X_cand0_by_k"][k]  (exact)
 #   the batch the run actually chose  D["Z"][:, (k-1)N+1 : kN]
@@ -29,7 +29,7 @@
 #   DIAG_N_FRESH (20 held-out sets per stage)   DIAG_REPS (1 X_opt draw per stage)   DIAG_TAG (suffix of the output name)
 #
 # Local (from the method directory):
-#   BOED_VARIANT=iekf_eig EXPERIMENT=l96_vec CALIBRATE_DATE=2026-10-19 julia --project=. -t 16 diagnostics/test6_eig_optimiser_refit.jl
+#   BOED_VARIANT=iekf_eig|tmcmc_eig|eks_eig EXPERIMENT=l96_vec CALIBRATE_DATE=2026-10-19 julia --project=. -t 16 diagnostics/test6_eig_optimiser_refit.jl
 # Output: diagnostics/output/test6_eig_refit_<case>_<variant>_<date>[_<tag>].jld2 and a printed table. Plot: test6_plot.jl.
 
 include(joinpath(@__DIR__, "offline_common.jl"))
@@ -37,7 +37,7 @@ using Logging
 using Printf
 
 const CFG = experiment_config(OFFLINE_CASE)
-CFG.variant in (:tmcmc_eig, :iekf_eig) || error("test6 refits the EIG optimiser: BOED_VARIANT must be tmcmc_eig or iekf_eig (got $(CFG.variant))")
+CFG.variant in (:tmcmc_eig, :iekf_eig, :eks_eig) || error("test6 refits the EIG optimiser: BOED_VARIANT must be tmcmc_eig, iekf_eig or eks_eig (got $(CFG.variant))")
 
 _env_int(k, d) = parse(Int, get(ENV, k, string(d)))
 _env_flt(k, d) = parse(Float64, get(ENV, k, string(d)))
